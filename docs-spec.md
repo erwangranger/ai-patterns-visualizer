@@ -75,7 +75,7 @@ Controlled by the `#edgeMode` `<select>`; default is `combined`.
 |------|-------|------------|---------|
 | `related` | 24 | 12 islands (`[3,4,3,2,2,4,3,3,2,4,2,3]`) | Only author `relatedId` links (deduped). Truthful but fragmented — the upstream intent map. |
 | `tech` | 83 | 2 (`[31,4]`) | Shared-technology cliques (see 5.2). Tooling gravity — MLflow/LLM-D/KFP clusters. |
-| `combined` | 92 | 2 (`[31,4]`) | Union of `related` + `tech`. **Default.** Renders like the reference screenshot (hub-and-spoke with peripheral fans). Hardware island `9-12-20-30` stays separate — legitimately no shared tech. |
+| `combined` | 92 | 2 (`[31,4]`) | Union of `related` + `tech` (pair-deduped: 24 + 83 − 15 overlap; `related` wins styling). **Default.** Renders like the reference screenshot (hub-and-spoke with peripheral fans). Hardware island `9-12-20-30` stays separate — legitimately no shared tech. |
 | `solutionarea` | 99 | ~6 | Clique per `solutionarea` value. Consulting-packaging view. Dense; mostly useful for auditing solution grouping. |
 
 `related` edges use heavier link force (`distance:54 strength:0.45`) than `tech`/`solutionarea` (`distance:34 strength:0.06`) so author intent is more load-bearing than co-occurrence.
@@ -127,7 +127,7 @@ alphaDecay 0.022  (reheat sets alpha 0.9)
 
 ### 6.1 Network
 
-- **Hover** → floating hint shows `#NN · Area — Title`.
+- **Hover** → floating tooltip + hint bar shows `#NN · Area — Title` (glow on hover/selected).
 - **Click node** → `selectNode(id, {reheat:true})`: pins as `selectedId`, `highlightNeighborhood()` dims non-neighbors (via `neighborsOf()` on current links), reheats simulation so neighbors gravitate; drawer opens.
 - **Click same node again** → toggles `pinned` (affects drag-end pinning).
 - **Double-click node** → `centerOn(id)` pans/zooms the viewport to the node (uses `d3.zoomTransform` + `transition`).
@@ -152,11 +152,11 @@ Filtering dims filtered-out nodes in the graph (`filteredIds()` set) and hides n
 
 ### 6.4 Drawer (reading pane)
 
-Right panel in network view. Shows area pill, title, full `description`, Technology/Solution kv pairs, Related link (jumpable → `selectNode(relatedId)`), detail link if `details_link` non-empty (resolves to `../ai-patterns/...` relative to `docs/`), plus Pin/Center/"Open in table" actions.
+Right panel in network view. Shows area pill, title, full `description`, Technology/Solution kv pairs, Related link (jumpable → `selectNode(relatedId)`), detail link if `details_link` non-empty (resolves to `ai-patterns/<details_link>` relative to `docs/`, no `../`), plus Pin/Center/"Open in table" actions.
 
 ## 7. Visual Design
 
-- **Theme:** Ink/charcoal/red palette matching upstream Red Hat visual language. Thin borders (`--line`), sticky header, soft radial graph background.
+- **Theme:** Ink/charcoal/red palette matching upstream Red Hat visual language. Thin borders (`--line`), sticky header. Network (2) uses a dark canvas (`#0d0f14` → `#080a0f`) with glow/hulls/glassmorphism; Network (3) uses Sigma WebGL with the same dark gradient.
 - **Area colors:** Data `#0066cc` (blue), Hardware `#c58a00` (amber), Model `#6753ac` (purple), Platform `#3a9d5d` (green), Security `#c9190b` (red). Used for node fill, chip accent, drawer kicker, table badge dots.
 - **Links:** `tech` thin light gray, `related` slightly heavier gray; dimmed neighbors via `.dim {opacity:.12}`, focused links via `.hl`.
 - **Labels:** 10px with white halo (`paint-order:stroke`), dim with nodes, auto-culling logic.
@@ -166,7 +166,13 @@ Right panel in network view. Shows area pill, title, full `description`, Technol
 
 ### 8.1 Files
 
-Single static site. No build. All app code lives in `docs/index.html` (one HTML file with inline `<style>` + `<script>` + one CDN `<script src>` for D3 v7).
+Single static site. No build. Two renderers share the same data contract and `buildGraph()` (pair-deduped union for `combined` → 92). `docs/index.html` is Network (2) canvas + D3; `docs/network3.html` is Network (3) Sigma 4 + Graphology + FA2 via `esm.sh` (FA2 has no UMD, hence ESM).
+
+#### Renderer generations
+
+- Network (1): SVG + D3 (retired, git history at `d797476^`).
+- Network (2): Canvas + DPR + glow/curves/hulls (default, `docs/index.html`, probe `window.__n2expose`/`__n2ready`).
+- Network (3): Sigma 4 WebGL + Graphology + FA2 via `esm.sh` (opt-in at `docs/network3.html`, probe `window.__n3graph`/`__n3ready`, `order 35 / size 92`).
 
 ```
 docs/index.html structure:
@@ -225,10 +231,12 @@ First `ok` + `has .practices` wins. Failure renders a retry message. `file://` U
 ## 10. Known Gaps / Next Steps
 
 - **Labels busy at default zoom** — center clusters collide; auto-culling helps but a force-directed label pass or collision radius tune would improve legibility.
-- **`aria-selected` bug** — `switchView` writes `bn.ariaSelected` as a DOM property; the correct API is `setAttribute('aria-selected', 'true')` — a11y state doesn't actually update today (cosmetic only for sighted users).
+- **`aria-selected`** — N2/N3 now use `setAttribute('aria-selected', …)` correctly; verified fixed.
 - **Search is substring only** — no stemming/fuzzy; long descriptions produce false-positive-ish hits.
 - **`details_link` only on #30** — drawer detail affordance appears once in 35; easy to miss as a feature.
 - **Edge derivation is heuristic** — tech token synonyms are hand-maintained (3 rules); adding many more risks over-folding distinct tools. A future move could replace it with an explicit `relatedIds: number[]` in the JSON once upstream wants true graph authoring.
+- **Combined was 107 pre-2026-12** — kind-keyed `buildGraph` emitted 107 edges (15 parallel pairs with both `related` + `tech`); now pair-deduped to 92 with `related` winning styling (both renderers fixed).
+- **Canvas labels** — N2 canvas-drawn, N3 Sigma-rendered; culling may differ from old SVG `paint-order:stroke` halo — monitor small viewports.
 
 ## 11. How to Extend
 

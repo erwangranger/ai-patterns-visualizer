@@ -4,79 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Interactive explorer for the Enterprise AI Practices Playbook — network + table views.">
-<title>AI Patterns Visualizer</title>
+<title>AI Patterns Visualizer — Network (2)</title>
 <style>
   :root{
     --red:#ee0000; --red-dark:#a30000; --ink:#151515; --charcoal:#242424;
     --muted:#6a6e73; --line:#d2d2d2; --paper:#fff; --soft:#f5f5f5; --soft-red:#fce8e8; --blue:#0066cc;
     --c-data:#0066cc; --c-hardware:#c58a00; --c-model:#6753ac; --c-platform:#3a9d5d; --c-security:#c9190b;
+    --graph-bg:#0d0f14; --graph-bg2:#151821;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
   a{color:var(--red-dark)}
   .topbar{height:6px;background:var(--red)}
-  header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(10px) saturate(1.2);border-bottom:1px solid var(--line)}
   .nav{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
   .brand-mark{width:28px;height:28px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.06em}
   .brand h1{margin:0;font-size:1rem;letter-spacing:-.02em}
   .brand p{margin:0;font-size:.78rem;color:var(--muted)}
-  .view-toggle{display:inline-flex;border:1px solid var(--line);background:#fff}
-  .view-toggle button{appearance:none;border:0;background:#fff;color:#444;font:inherit;font-size:.85rem;font-weight:650;padding:8px 14px;cursor:pointer}
-  .view-toggle button.active{background:var(--ink);color:#fff}
+  .brand-badge{font-size:.68rem;font-weight:800;letter-spacing:.06em;background:var(--ink);color:#fff;padding:3px 7px;border-radius:999px}
+  .view-toggle{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:999px;overflow:hidden;padding:2px}
+  .view-toggle button{appearance:none;border:0;background:#fff;color:#444;font:inherit;font-size:.85rem;font-weight:650;padding:7px 14px;cursor:pointer;border-radius:999px;transition:all .18s}
+  .view-toggle button.active{background:var(--ink);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   .view-toggle button:focus-visible{outline:3px solid #b8d6f5;outline-offset:1px}
-  .hero{background:var(--charcoal);color:#fff}
-  .hero-inner{max-width:1280px;margin:0 auto;padding:28px 20px 22px}
+  .hero{background:var(--charcoal);color:#fff;position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(900px 400px at 78% -10%, rgba(238,0,0,.18), transparent 60%), radial-gradient(800px 500px at 0% 100%, rgba(0,102,204,.18), transparent 65%);pointer-events:none}
+  .hero-inner{max-width:1280px;margin:0 auto;padding:28px 20px 22px;position:relative}
   .eyebrow{display:inline-flex;align-items:center;padding:4px 8px;background:var(--red);font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
-  .hero h2{margin:10px 0 6px;max-width:720px;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.05;letter-spacing:-.04em}
-  .hero p{margin:0;max-width:680px;color:#d7d7d7;font-size:.95rem}
+  .hero h2{margin:10px 0 6px;max-width:760px;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.05;letter-spacing:-.04em}
+  .hero p{margin:0;max-width:700px;color:#d7d7d7;font-size:.95rem}
+  .hero p code{color:#fff;background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
   .controls-wrap{max-width:1280px;margin:0 auto;padding:14px 20px 0}
   .controls{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
-  .search{width:100%;min-height:40px;padding:0 12px;border:1px solid #8a8d90;font:inherit;font-size:.92rem}
-  .search:focus{outline:3px solid #b8d6f5;outline-offset:1px;border-color:var(--blue)}
-  .edge-mode{display:flex;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
-  .edge-mode select{border:1px solid #8a8d90;padding:6px 8px;font:inherit;font-size:.84rem;background:#fff}
+  .search{width:100%;min-height:42px;padding:0 12px;border:1px solid #8a8d90;border-radius:10px;font:inherit;font-size:.92rem;background:#fff;transition:border-color .15s, box-shadow .15s}
+  .search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #b8d6f5}
+  .edge-mode{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+  .edge-mode select{border:1px solid #8a8d90;padding:7px 10px;font:inherit;font-size:.84rem;background:#fff;border-radius:8px}
   .filters{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;margin-top:10px}
-  .chip{border:1px solid #8a8d90;border-top:4px solid var(--chip,var(--line));background:#fff;color:#222;padding:4px 10px 6px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}
-  .chip.active{color:var(--chip-text,#fff);border-color:var(--chip,var(--ink));background:var(--chip,var(--ink))}
+  .chip{border:1px solid #8a8d90;border-top:4px solid var(--chip,var(--line));background:#fff;color:#222;padding:4px 10px 6px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;border-radius:8px;transition:all .15s}
+  .chip.active{color:var(--chip-text,#fff);border-color:var(--chip,var(--ink));background:var(--chip,var(--ink));box-shadow:0 4px 14px rgba(0,0,0,.14);transform:translateY(-1px)}
   .meta{max-width:1280px;margin:8px auto 0;padding:0 20px;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
   .legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .legend span{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#333}
   .dot{width:10px;height:10px;border-radius:50%}
   main{max-width:1280px;margin:0 auto;padding:14px 20px 40px}
-  .panel{background:#fff;border:1px solid var(--line)}
-  .network-layout{display:grid;grid-template-columns:1fr 360px;min-height:560px}
-  .graph-wrap{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 30% 10%, #fafafa, #fff 60%)}
-  #graph{width:100%;height:560px;display:block}
-  .graph-toolbar{position:absolute;top:10px;left:10px;display:flex;gap:6px}
-  .mini-btn{border:1px solid var(--line);background:#fff;padding:5px 8px;font-size:.78rem;font-weight:650;cursor:pointer}
-  .mini-btn:hover{border-color:#8a8d90}
-  .hint{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);padding:6px 8px;font-size:.75rem;color:var(--muted)}
-  .link{stroke:#d8d8d8;stroke-width:1}
-  .link.related{stroke:#9aa0a6;stroke-width:1.6}
-  .link.dim{opacity:.12}
-  .link.hl{stroke:#6b7280}
-  .node{cursor:pointer;stroke:#fff;stroke-width:1.3}
-  .node.dim{opacity:.18}
-  .node-label{font-size:10px;fill:#1a1a1a;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round;pointer-events:none}
-  .node-label.dim{opacity:.18}
-  .drawer{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:560px}
-  .drawer-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+  .network-layout{display:grid;grid-template-columns:1fr 360px;min-height:600px}
+  .graph-wrap{position:relative;overflow:hidden;background:
+      radial-gradient(900px 600px at 22% 8%, #1c2333 0%, transparent 60%),
+      radial-gradient(800px 600px at 88% 92%, #1a1628 0%, transparent 62%),
+      radial-gradient(1200px 800px at 50% 50%, #11141c 0%, #0c0f14 55%, #080a0f 100%);
+    }
+  #graph{width:100%;height:600px;display:block;cursor:grab}
+  #graph:active{cursor:grabbing}
+  .graph-toolbar{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+  .mini-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);padding:7px 10px;font-size:.76rem;font-weight:700;cursor:pointer;border-radius:999px;transition:all .15s;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .mini-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.22);border-color:rgba(255,255,255,.35);background:#fff}
+  .mini-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .hint{position:absolute;bottom:12px;left:12px;background:rgba(12,14,18,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#d6d9de;padding:7px 10px;font-size:.74rem;border-radius:999px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .graph-tooltip{position:absolute;pointer-events:none;z-index:3;max-width:260px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border:1px solid rgba(0,0,0,.08);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.12);padding:10px 12px;transform:translate(-50%, calc(-100% - 14px));transition:opacity .12s}
+  .graph-tooltip[hidden]{display:none}
+  .graph-tooltip .tt-kicker{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+  .graph-tooltip .tt-title{font-size:.88rem;font-weight:800;line-height:1.2;margin:4px 0 2px;letter-spacing:-.02em;color:var(--ink)}
+  .graph-tooltip .tt-meta{font-size:.75rem;color:var(--muted)}
+  .graph-tooltip::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:rgba(255,255,255,.96);border-right:1px solid rgba(0,0,0,.08);border-bottom:1px solid rgba(0,0,0,.08)}
+  .edge-legend{position:absolute;top:12px;right:12px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:6px 10px;font-size:.72rem;color:#333;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .edge-legend i{width:16px;height:2px;display:inline-block;border-radius:1px}
+  .edge-legend i.related{height:3px;background:#9aa0a6}
+  .edge-legend i.tech{background:#586174}
+  .drawer{border-left:1px solid rgba(0,0,0,.08);display:flex;flex-direction:column;min-height:600px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px) saturate(1.1)}
+  .drawer-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.7)}
   .drawer-head h3{margin:0;font-size:.95rem;letter-spacing:-.02em}
   .drawer-body{padding:14px 16px;overflow:auto}
   .kicker{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
   .drawer h4{margin:6px 0 8px;font-size:1.15rem;line-height:1.15;letter-spacing:-.02em}
   .drawer p{margin:0 0 12px;font-size:.9rem}
-  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:4px 8px;font-size:.76rem;background:#fff}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:4px 8px;font-size:.76rem;background:#fff;border-radius:999px}
   .pill b{width:8px;height:8px;border-radius:50%}
   .kv{display:grid;gap:10px;margin-top:12px}
   .kv div{display:grid;gap:3px}
   .kv .label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
   .kv .value{font-size:.86rem}
   .related-list{margin:10px 0 0;padding-left:18px;font-size:.86rem}
-  .drawer-foot{margin-top:auto;padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
-  .ghost{border:1px solid var(--line);background:#fff;padding:7px 10px;font-size:.82rem;font-weight:650;cursor:pointer;text-decoration:none;color:inherit}
+  .drawer-foot{margin-top:auto;padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.6)}
+  .ghost{border:1px solid var(--line);background:#fff;padding:7px 10px;font-size:.82rem;font-weight:650;cursor:pointer;text-decoration:none;color:inherit;border-radius:999px;transition:all .15s}
+  .ghost:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
   .ghost.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
   .table-wrap{overflow:auto}
   table{width:100%;border-collapse:collapse;font-size:.88rem}
@@ -95,6 +108,7 @@
     .network-layout{grid-template-columns:1fr}
     .drawer{min-height:auto}
     #graph{height:520px}
+    .edge-legend{display:none}
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -109,9 +123,10 @@
         <h1>AI Patterns Visualizer</h1>
         <p>Enterprise AI Practices — interactive explorer</p>
       </span>
+      <span class="brand-badge">Network (2)</span>
     </a>
     <div class="view-toggle" role="tablist" aria-label="Views">
-      <button id="btn-network" class="active" role="tab" aria-selected="true" data-view="network">Network (1)</button>
+      <button id="btn-network" class="active" role="tab" aria-selected="true" data-view="network">Network (2)</button>
       <button id="btn-table" role="tab" aria-selected="false" data-view="table">Table</button>
     </div>
   </div>
@@ -120,7 +135,7 @@
   <div class="hero-inner">
     <span class="eyebrow">Multiple views, one dataset</span>
     <h2>Navigate 35 practices as a living graph — or as a table.</h2>
-    <p>Toggle views; both share search + filters. The network moves as you click: focus neighborhoods reheat the force layout, dim the rest, and open a reading pane. Source is <code>ai-patterns/data/practices.json</code> via submodule.</p>
+    <p>Network (2): canvas + DPR, glow & curvature, hulls & focus-context — snappy, modern interactions. Toggle views; both share search + filters. Source is <code>ai-patterns/data/practices.json</code> via submodule.</p>
   </div>
 </div>
 <div class="controls-wrap">
@@ -140,19 +155,23 @@
 <div class="meta">
   <span id="count">Loading…</span>
   <span class="legend" id="legend"></span>
-  <span style="margin-left:auto;color:#666;font-size:.78rem">Click node → focus · drag → move · wheel → zoom · double-click → center</span>
+  <span style="margin-left:auto;color:var(--muted);font-size:.78rem">Hover · click to focus · drag to move · wheel to zoom · double-click to center</span>
 </div>
 <main>
   <section id="view-network" class="panel">
     <div class="network-layout">
-      <div class="graph-wrap">
-        <svg id="graph" role="img" aria-label="Practice network"></svg>
+      <div class="graph-wrap" id="graph-wrap">
+        <canvas id="graph" role="img" aria-label="Practice network"></canvas>
         <div class="graph-toolbar">
           <button class="mini-btn" id="btn-reset">Reset view</button>
-          <button class="mini-btn" id="btn-reheat">Reheat layout</button>
+          <button class="mini-btn" id="btn-reheat">Reheat</button>
           <button class="mini-btn" id="btn-labels">Labels: auto</button>
+          <button class="mini-btn" id="btn-curves" title="Toggle curved edges">Curves: on</button>
+          <button class="mini-btn" id="btn-hulls" title="Toggle area hulls">Hulls: off</button>
         </div>
-        <div class="hint" id="graph-hint">Tip: hover for preview, click to read</div>
+        <div class="edge-legend" id="edge-legend"><i class="tech"></i> tech &nbsp; <i class="related"></i> related</div>
+        <div class="hint" id="graph-hint">Tip: hover for preview, click to focus</div>
+        <div id="graph-tooltip" class="graph-tooltip" hidden></div>
       </div>
       <aside class="drawer" id="drawer">
         <div class="drawer-head">
@@ -160,7 +179,7 @@
           <span class="kicker" id="drawer-kicker">Nothing selected</span>
         </div>
         <div class="drawer-body" id="drawer-body">
-          <p style="color:var(--muted)">Select a node to read the practice. The network keeps moving — click again to pin/unpin, double-click to center.</p>
+          <p style="color:var(--muted)">Select a node to read the practice. The network is alive — click to focus, drag to reposition, scroll to zoom.</p>
         </div>
         <div class="drawer-foot" id="drawer-foot" hidden></div>
       </aside>
@@ -188,6 +207,7 @@
   <p style="margin:14px 2px 0;color:var(--muted);font-size:.82rem">
     Data from submodule <code>ai-patterns</code> · synced to <code>docs/data/practices.json</code> for Pages.
     Local: <code>python3 -m http.server --directory docs 8000</code> or <code>./scripts/sync-data.sh</code> after submodule update.
+    &nbsp;·&nbsp; Network (2) is canvas-rendered (D3 force) · Network (3) is <a href="./network3.html">Sigma.js</a>.
   </p>
 </main>
 <script>
@@ -195,7 +215,13 @@ const COL = { Data:'#0066cc', Hardware:'#c58a00', Model:'#6753ac', Platform:'#3a
 let raw=[], filtered=[];
 let activeArea='All', query='', edgeMode='combined', sortKey='id', sortDir=1;
 let selectedId=null, pinned=false, showLabels='auto';
-let sim, nodes=[], links=[], g, zoomLayer, linkSel, nodeSel, labelSel;
+let showHulls=false, useCurves=true, hoveredId=null;
+let sim, nodes=[], links=[], degreeMap=new Map();
+let canvas, ctx, wrap, tooltip, hintEl;
+let dpr=1, W=800, H=600;
+let transform=d3.zoomIdentity;
+let zoomBehavior=null;
+let isDragging=false, dragNode=null, dragLastPos=null;
 const $ = s=>document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const textOn = hex => { const n=parseInt(hex.slice(1),16); return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))>150?'#151515':'#fff'; };
@@ -212,8 +238,9 @@ function buildGraph(practices, mode){
   const linkSet = new Map();
   const addLink = (a,b,kind)=>{
     if(a===b) return;
-    const key=[Math.min(a,b),Math.max(a,b),kind].join('|');
-    if(!linkSet.has(key)) linkSet.set(key,{source:a,target:b,kind});
+    const key=[Math.min(a,b),Math.max(a,b)].join('|');
+    const ex=linkSet.get(key);
+    if(!ex) linkSet.set(key,{source:a,target:b,kind}); else if(kind==='related'&&ex.kind!=='related') ex.kind='related';
   };
   if(mode==='related' || mode==='combined'){
     for(const p of practices){ if(idToPract.has(p.relatedId)) addLink(p.id, p.relatedId, 'related'); }
@@ -268,7 +295,7 @@ function renderFilters(){
     b.className='chip'+(a===activeArea?' active':'');
     b.textContent=a;
     if(COL[a]){ b.style.setProperty('--chip',COL[a]); b.style.setProperty('--chip-text',textOn(COL[a])); }
-    b.onclick=()=>{ activeArea=a; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent===a)); applyFilters(); renderMeta(); renderTable(); refreshGraphDim(); };
+    b.onclick=()=>{ activeArea=a; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent===a)); applyFilters(); renderMeta(); renderTable(); renderGraph(); pulseSearch(); };
     c.appendChild(b);
   }
   const l=$('#legend'); l.replaceChildren();
@@ -277,6 +304,10 @@ function renderFilters(){
     s.innerHTML=`<i class="dot" style="background:${v}"></i>${esc(k)}`;
     l.appendChild(s);
   }
+}
+function pulseSearch(){
+  if(!query) return;
+  wrap.animate([{filter:'brightness(1)'},{filter:'brightness(1.06)'},{filter:'brightness(1)'}],{duration:380,easing:'ease-out'});
 }
 function renderTable(){
   const tb=$('#tbody');
@@ -312,15 +343,15 @@ function selectNode(id, opts={}){
   if(was===id && !opts.force){ pinned=!pinned; } else { selectedId=id; pinned=true; }
   renderDrawer();
   renderTable();
-  highlightNeighborhood();
   if(opts.reheat) reheat();
   if(opts.center) centerOn(id);
+  else renderGraph();
 }
 function renderDrawer(){
   const kicker=$('#drawer-kicker'), body=$('#drawer-body'), foot=$('#drawer-foot');
   if(!selectedId){
     kicker.textContent='Nothing selected';
-    body.innerHTML='<p style="color:var(--muted)">Select a node to read.</p>';
+    body.innerHTML='<p style="color:var(--muted)">Select a node to read. The graph is alive — click to focus the neighborhood, drag to reposition, scroll to zoom.</p>';
     foot.hidden=true; foot.replaceChildren();
     return;
   }
@@ -342,142 +373,509 @@ function renderDrawer(){
       <ul class="related-list"><li><a href="#" data-jump="${p.relatedId}">${String(p.relatedId).padStart(2,'0')} \u00B7 ${esc(p.relatedTitle)}</a></li></ul>
       <div style="margin-top:8px;color:var(--muted);font-size:.82rem">${neighborsOf(p.id).size-2>0?`+ ${neighborsOf(p.id).size-2} more neighbors in this graph mode`:''}</div>
     </div>
-    ${p.details_link?`<p style="margin-top:12px"><a href="ai-patterns/${esc(p.details_link)}" target="_blank" rel="noopener">Open upstream detail \u2197</a></p>`:''}
+    ${p.details_link?`<p style="margin-top:12px"><a href="ai-patterns/${esc(p.details_link)}" target="_blank" rel="noopener">Open upstream detail ↗</a></p>`:''}
   `;
   body.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); const nid=+a.dataset.jump; selectNode(nid,{center:true,reheat:true});}));
   foot.hidden=false; foot.replaceChildren();
   const b1=document.createElement('button'); b1.className='ghost'; b1.textContent=pinned?'Unpin':'Pin';
-  b1.onclick=()=>{ pinned=!pinned; renderDrawer(); };
+  b1.onclick=()=>{ pinned=!pinned; renderDrawer(); renderGraph(); };
   const b2=document.createElement('button'); b2.className='ghost primary'; b2.textContent='Center';
   b2.onclick=()=>centerOn(selectedId);
   const b3=document.createElement('a'); b3.className='ghost'; b3.textContent='Open in table';
   b3.href='#'; b3.onclick=e=>{e.preventDefault(); switchView('table');};
   foot.append(b1,b2,b3);
 }
-function radiusOf(d, degreeMap){
-  const deg = degreeMap ? (degreeMap.get(d.id) ?? 0) : 0;
+function radiusOf(d, degMap){
+  const deg = degMap ? (degMap.get(d.id) ?? 0) : 0;
   return 5.5 + Math.min(7, Math.log2(deg+1)*3.2);
 }
 function reheat(){ if(!sim) return; sim.alpha(0.9).restart(); }
 function centerOn(id){
   const n=nodes.find(x=>x.id===id);
   if(!n || n.x==null) return;
-  const svg=d3.select('#graph');
-  const W=svg.node().clientWidth, H=560;
-  const cur=d3.zoomTransform(svg.node());
-  const t=d3.zoomIdentity.translate(W/2 - n.x*cur.k, H/2 - n.y*cur.k).scale(cur.k);
-  svg.transition().duration(450).call(window.__vizZoom.transform, t);
+  const k = transform.k;
+  const t = d3.zoomIdentity.translate(W/2 - n.x*k, H/2 - n.y*k).scale(k);
+  d3.select(canvas).transition().duration(550).ease(d3.easeCubicOut).call(zoomBehavior.transform, t);
   n.fx=n.x; n.fy=n.y;
   reheat();
 }
-function highlightNeighborhood(){ refreshGraphDim(); refreshLabels(); }
-function refreshGraphDim(){
-  if(!nodes.length || !nodeSel) return;
-  const keep=filteredIds();
-  const neigh = selectedId? neighborsOf(selectedId) : null;
-  nodeSel.classed('dim', d=> keep.size && !keep.has(d.id) ? true : (neigh? !neigh.has(d.id): false));
-  linkSel.classed('dim', d=>{
-    const a=d.source.id??d.source, b=d.target.id??d.target;
-    if(keep.size && (!keep.has(a)||!keep.has(b))) return true;
-    if(neigh) return !(neigh.has(a)&&neigh.has(b)) && !(a===selectedId||b===selectedId);
-    return false;
-  }).classed('hl', d=> neigh? (d.source.id===selectedId||d.target.id===selectedId||d.source===selectedId||d.target===selectedId): false);
-  labelSel.classed('dim', d=> keep.size && !keep.has(d.id) ? true : (neigh? !neigh.has(d.id): false));
-}
-function refreshLabels(){
-  if(!labelSel || !links.length) return;
-  const degMap=new Map();
-  for(const l of links){ const a=l.source.id??l.source,b=l.target.id??l.target; degMap.set(a,(degMap.get(a)||0)+1); degMap.set(b,(degMap.get(b)||0)+1); }
-  labelSel.style('display', d=>{
-    if(showLabels==='off') return 'none';
-    if(showLabels==='on') return null;
-    const neigh=selectedId? neighborsOf(selectedId): null;
-    const isTop=(degMap.get(d.id)||0)>=4;
-    if(selectedId && neigh && neigh.has(d.id)) return null;
-    return isTop? null : 'none';
-  });
-}
+function highlightNeighborhood(){ renderGraph(); }
 function switchView(which){
   const net=$('#view-network'), tab=$('#view-table');
   const bn=$('#btn-network'), bt=$('#btn-table');
-  if(which==='network'){ net.hidden=false; tab.hidden=true; bn.classList.add('active'); bt.classList.remove('active'); bn.ariaSelected='true'; bt.ariaSelected='false'; reheat(); }
-  else { net.hidden=true; tab.hidden=false; bt.classList.add('active'); bn.classList.remove('active'); bt.ariaSelected='true'; bn.ariaSelected='false'; }
+  if(which==='network'){ net.hidden=false; tab.hidden=true; bn.classList.add('active'); bt.classList.remove('active'); bn.setAttribute('aria-selected','true'); bt.setAttribute('aria-selected','false'); reheat(); setTimeout(renderGraph,50); }
+  else { net.hidden=true; tab.hidden=false; bt.classList.add('active'); bn.classList.remove('active'); bt.setAttribute('aria-selected','true'); bn.setAttribute('aria-selected','false'); }
   history.replaceState(null,'','#'+which);
 }
+// ---- Canvas rendering ----
+function resizeCanvas(){
+  if(!canvas || !wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  W = Math.max(320, Math.floor(rect.width));
+  H = wrap.clientHeight || 600;
+  if(H < 200) H = 600;
+  canvas.width = Math.floor(W * dpr);
+  canvas.height = Math.floor(H * dpr);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  renderGraph();
+}
+function hexAlpha(hex, a){
+  const n=parseInt(hex.slice(1),16);
+  const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+function getGraphPos(evt){
+  const rect = canvas.getBoundingClientRect();
+  const sx = evt.clientX - rect.left;
+  const sy = evt.clientY - rect.top;
+  return { sx, sy, x:(sx - transform.x)/transform.k, y:(sy - transform.y)/transform.k };
+}
+function findNodeAt(gx, gy){
+  let best=null, bestD=Infinity;
+  for(const n of nodes){
+    if(n.x==null || n.y==null) continue;
+    const r = radiusOf(n, degreeMap) + 5;
+    const d = Math.hypot(n.x - gx, n.y - gy);
+    if(d <= r && d < bestD){ best=n; bestD=d; }
+  }
+  return best;
+}
+function visibleForLabels(){
+  if(showLabels==='off') return new Set();
+  if(showLabels==='on') return new Set(nodes.map(n=>n.id));
+  const degSet = new Set();
+  for(const n of nodes) if((degreeMap.get(n.id)||0)>=4) degSet.add(n.id);
+  if(selectedId){
+    const neigh = neighborsOf(selectedId);
+    for(const id of neigh) degSet.add(id);
+  }
+  if(hoveredId) degSet.add(hoveredId);
+  return degSet;
+}
+function hullsByGroup(){
+  if(!showHulls) return [];
+  // group by area (could also group by solutionarea when that edge mode)
+  const keyFn = (edgeMode==='solutionarea') ? (n=> n.pract.solutionarea || 'Other') : (n=> n.area);
+  const groups = new Map();
+  for(const n of nodes){
+    const k = keyFn(n);
+    if(!groups.has(k)) groups.set(k, []);
+    if(n.x!=null && n.y!=null) groups.get(k).push([n.x, n.y]);
+  }
+  const out=[];
+  for(const [k, pts] of groups){
+    if(pts.length < 3) continue;
+    const hull = d3.polygonHull(pts);
+    if(!hull || hull.length<3) continue;
+    // color: area palette or hash for solutionarea
+    let col = COL[k] || '#8a8d90';
+    if(edgeMode==='solutionarea' && !COL[k]){
+      let h=0; for(let i=0;i<k.length;i++) h=(h*31 + k.charCodeAt(i))%360;
+      col = `hsl(${h} 42% 52%)`;
+    }
+    out.push({key:k, hull, col});
+  }
+  return out;
+}
+function edgeOpacity(link, keep, neigh){
+  const a = typeof link.source==='object' ? link.source.id : link.source;
+  const b = typeof link.target==='object' ? link.target.id : link.target;
+  let base = 1;
+  // filtered dim
+  if(keep && keep.size){
+    if(!keep.has(a) || !keep.has(b)) return 0.03;
+  }
+  // neighborhood focus
+  if(neigh){
+    const inNeigh = neigh.has(a) && neigh.has(b);
+    const touches = (a===selectedId || b===selectedId);
+    if(!inNeigh && !touches) return 0.06;
+    if(touches) return 1;
+    return 0.6;
+  }
+  return base;
+}
+function nodeAlpha(id, keep, neigh){
+  if(keep && keep.size && !keep.has(id)) return 0.16;
+  if(neigh && !neigh.has(id)) return 0.16;
+  return 1;
+}
+function renderGraph(){
+  if(!ctx || !nodes.length) return;
+  const keep = filteredIds();
+  // keep empty when no filter? treat empty as no filter vs All shows all.
+  const keepActive = (keep.size && keep.size !== raw.length) ? keep : null;
+  // also activeArea filtering: if All, keepActive stays null only when size==raw.length
+  // but filteredIds already encodes area+query. So use keep.size check above.
+  const neigh = selectedId ? neighborsOf(selectedId) : null;
+  const labelSet = visibleForLabels();
+  const hulls = hullsByGroup();
+
+  // clear
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+  ctx.restore();
+
+  // apply zoom + DPR via setTransform
+  ctx.save();
+  ctx.setTransform(dpr * transform.k, 0, 0, dpr * transform.k, dpr * transform.x, dpr * transform.y);
+
+  // hulls
+  if(hulls.length){
+    for(const h of hulls){
+      ctx.beginPath();
+      ctx.moveTo(h.hull[0][0], h.hull[0][1]);
+      for(let i=1;i<h.hull.length;i++) ctx.lineTo(h.hull[i][0], h.hull[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = hexAlpha(h.col, 0.07);
+      ctx.fill();
+      ctx.strokeStyle = hexAlpha(h.col, 0.22);
+      ctx.lineWidth = 1.2 / transform.k;
+      ctx.stroke();
+      // label for hull
+      const ctr = d3.polygonCentroid(h.hull);
+      if(labelSet.size){ // avoid clutter when off
+        ctx.save();
+        ctx.font = `700 ${11/transform.k}px Inter, system-ui, sans-serif`;
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillStyle = hexAlpha(h.col, 0.52);
+        // only draw if hull area is reasonably large
+        if(d3.polygonArea(h.hull) < -800) ctx.fillText(h.key, ctr[0], ctr[1]);
+        ctx.restore();
+      }
+    }
+  }
+
+  // edges
+  for(const l of links){
+    const s = typeof l.source==='object' ? l.source : nodes.find(n=>n.id===l.source);
+    const t = typeof l.target==='object' ? l.target : nodes.find(n=>n.id===l.target);
+    if(!s || !t || s.x==null || t.x==null) continue;
+    const op = edgeOpacity(l, keepActive, neigh);
+    // skip nearly invisible? still draw faint
+    let w, col;
+    if(l.kind==='related'){ w=1.8; col='#9aa0a6'; }
+    else if(l.kind==='solutionarea'){ w=1.0; col='#5e6773'; }
+    else { w=1.05; col='#c2c8d0'; }
+    // hover boost for neighborhood
+    const isTouchesSelected = selectedId && ((typeof l.source==='object'?l.source.id:l.source)===selectedId || (typeof l.target==='object'?l.target.id:l.target)===selectedId);
+    if(isTouchesSelected && neigh) { w+=0.7; col='#6b7280'; }
+    const hoverBoost = (hoveredId && ((s.id===hoveredId || t.id===hoveredId))) ? 0.45 : 0;
+    ctx.beginPath();
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = Math.max(0.04, op * (l.kind==='related'?0.95:0.42) + hoverBoost);
+    ctx.lineWidth = (w + hoverBoost*1.2) / transform.k;
+    ctx.lineCap='round';
+    if(useCurves){
+      // gentle curvature based on link index hash to avoid overlap
+      const mx = (s.x + t.x)/2, my=(s.y + t.y)/2;
+      const dx=t.x - s.x, dy=t.y - s.y;
+      const len=Math.hypot(dx,dy) || 1;
+      // curvature perpendicular offset; magnitude scales with distance but capped
+      const curv = Math.min(18, len*0.10) * (l.kind==='related' ? 0.7 : 1);
+      // sign from id hash for stable side
+      const sign = ((s.id*31 + t.id) % 2 === 0) ? 1 : -1;
+      const nx = -dy/len, ny = dx/len;
+      const cx = mx + nx * curv * sign;
+      const cy = my + ny * curv * sign;
+      ctx.moveTo(s.x, s.y);
+      ctx.quadraticCurveTo(cx, cy, t.x, t.y);
+    } else {
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(t.x, t.y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // nodes
+  for(const n of nodes){
+    if(n.x==null) continue;
+    const a = nodeAlpha(n.id, keepActive, neigh);
+    const isHovered = (n.id===hoveredId);
+    const isSelected = (n.id===selectedId);
+    const r = radiusOf(n, degreeMap) * (isHovered ? 1.22 : 1);
+    const col = COL[n.area] || '#888';
+    // dimmed nodes: lower alpha via globalAlpha
+    ctx.globalAlpha = a;
+    // glow
+    if(isHovered || isSelected){
+      ctx.save();
+      ctx.shadowColor = hexAlpha(col, isSelected ? 0.55 : 0.38);
+      ctx.shadowBlur = (isSelected ? 18 : 14) / transform.k;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI*2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // subtle outer glow for depth
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI*2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    }
+    // inner highlight
+    ctx.beginPath();
+    ctx.arc(n.x - r*0.22, n.y - r*0.24, r*0.35, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,.26)';
+    ctx.fill();
+    // stroke
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, r, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,255,255,.92)';
+    ctx.lineWidth = (isSelected ? 2.2 : 1.35) / transform.k;
+    ctx.stroke();
+    // selected outer ring
+    if(isSelected){
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r + 3.5/transform.k, 0, Math.PI*2);
+      ctx.strokeStyle = hexAlpha(col, 0.42);
+      ctx.lineWidth = 2.2 / transform.k;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r + 7/transform.k, 0, Math.PI*2);
+      ctx.strokeStyle = hexAlpha(col, 0.18);
+      ctx.lineWidth = 1.2 / transform.k;
+      ctx.stroke();
+    }
+    // id label inside node for tiny screens? skip
+    ctx.globalAlpha = 1;
+  }
+
+  // labels
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  for(const n of nodes){
+    if(!labelSet.has(n.id)) continue;
+    if(n.x==null) continue;
+    const a = nodeAlpha(n.id, keepActive, neigh);
+    if(a < 0.2) continue;
+    const r = radiusOf(n, degreeMap);
+    const title = n.pract.title;
+    const short = title.length>28 ? title.slice(0,28)+'…' : title;
+    // halo
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `600 ${10.5/transform.k}px Inter, system-ui, sans-serif`;
+    ctx.lineWidth = 3 / transform.k;
+    ctx.strokeStyle = 'rgba(255,255,255,.92)';
+    ctx.lineJoin='round';
+    ctx.strokeText(short, n.x, n.y - r - 9/transform.k);
+    ctx.fillStyle = '#0d0f14';
+    // selected/hovered labels brighter on dark? but halo makes them readable
+    // For dark bg, use light fill with dark halo above; we use white halo + dark text works on light hulls, but for dark bg we want light text.
+    // Use adaptive: dark text with white halo works on dark bg with white halo still readable.
+    ctx.fillStyle = '#11141c';
+    // if hulls on, labels over hull need dark; keep dark
+    ctx.fillText(short, n.x, n.y - r - 9/transform.k);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+function showTooltip(node, evt){
+  if(!tooltip) return;
+  const prac = node.pract;
+  tooltip.innerHTML = `<div class="tt-kicker">#${String(prac.id).padStart(2,'0')} · ${esc(prac.area)}</div><div class="tt-title">${esc(prac.title)}</div><div class="tt-meta">${esc((prac.technology||'').split(',').slice(0,3).join(' · '))}</div>`;
+  tooltip.hidden=false;
+  const pos = {x: evt.clientX, y: evt.clientY};
+  const rect = wrap.getBoundingClientRect();
+  let tx = pos.x - rect.left;
+  let ty = pos.y - rect.top;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+  // keep inside
+  requestAnimationFrame(()=>{
+    const ttr = tooltip.getBoundingClientRect();
+    if(ttr.right > rect.right - 8) tooltip.style.left = (tx - (ttr.right - rect.right + 8)) + 'px';
+    if(ttr.left < rect.left + 8) tooltip.style.left = (tx + (rect.left - ttr.left + 8)) + 'px';
+  });
+  if(hintEl) hintEl.textContent = `#${String(prac.id).padStart(2,'0')} · ${prac.area} — ${prac.title}`;
+}
+function updateTooltipPos(evt){
+  if(!tooltip || tooltip.hidden) return;
+  const rect = wrap.getBoundingClientRect();
+  let tx = evt.clientX - rect.left;
+  let ty = evt.clientY - rect.top;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+}
+function hideTooltip(){
+  if(tooltip) tooltip.hidden=true;
+  if(hintEl) hintEl.textContent = selectedId ? `Focused #${String(selectedId).padStart(2,'0')} · click empty to clear` : 'Tip: hover for preview, click to focus';
+}
 function initGraph(){
-  const svg=d3.select('#graph');
-  const w=()=>svg.node().clientWidth, h=()=>560;
-  const gRoot=svg.append('g');
-  zoomLayer=gRoot.append('g');
-  g=zoomLayer;
-  const zoom=d3.zoom().scaleExtent([0.35,4]).on('zoom',e=>{ gRoot.attr('transform',e.transform); });
-  svg.call(zoom); svg.on('dblclick.zoom',null);
-  window.__vizZoom=zoom;
-  linkSel=g.append('g').attr('fill','none').selectAll('line');
-  nodeSel=g.append('g').selectAll('circle');
-  labelSel=g.append('g').selectAll('text');
+  canvas = $('#graph');
+  wrap = $('#graph-wrap');
+  tooltip = $('#graph-tooltip');
+  hintEl = $('#graph-hint');
+  ctx = canvas.getContext('2d');
+  // zoom
+  zoomBehavior = d3.zoom().scaleExtent([0.28, 5]).on('zoom', (e)=>{
+    transform = e.transform;
+    renderGraph();
+  });
+  d3.select(canvas).call(zoomBehavior).on('dblclick.zoom', null);
+  // pointer events
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('click', onClick);
+  canvas.addEventListener('dblclick', onDblClick);
+  canvas.addEventListener('pointerleave', ()=>{ hoveredId=null; hideTooltip(); renderGraph(); });
+  // controls
   $('#btn-reset').onclick=()=>{
-    selectedId=null; pinned=false; renderDrawer(); refreshGraphDim(); renderTable();
-    svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity);
+    selectedId=null; pinned=false; hoveredId=null;
+    renderDrawer(); renderTable(); hideTooltip();
+    d3.select(canvas).transition().duration(560).ease(d3.easeCubicOut).call(zoomBehavior.transform, d3.zoomIdentity);
     reheat();
   };
   $('#btn-reheat').onclick=reheat;
   $('#btn-labels').onclick=e=>{
     const order=['auto','on','off'];
     showLabels=order[(order.indexOf(showLabels)+1)%order.length];
-    e.target.textContent='Labels: '+showLabels;
-    refreshLabels();
+    e.currentTarget.textContent='Labels: '+showLabels;
+    renderGraph();
   };
-  new ResizeObserver(()=>{ if(sim) { sim.force('center', d3.forceCenter(w()/2, h()/2)); reheat(); } }).observe(svg.node());
-  return { svg, zoom };
+  $('#btn-curves').onclick=e=>{
+    useCurves=!useCurves;
+    e.currentTarget.textContent='Curves: '+(useCurves?'on':'off');
+    e.currentTarget.classList.toggle('active', useCurves);
+    renderGraph();
+  };
+  $('#btn-hulls').onclick=e=>{
+    showHulls=!showHulls;
+    e.currentTarget.textContent='Hulls: '+(showHulls?'on':'off');
+    e.currentTarget.classList.toggle('active', showHulls);
+    renderGraph();
+  };
+  // resize
+  new ResizeObserver(resizeCanvas).observe(wrap);
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  window.__n2expose = ()=>({raw, filtered, nodes, links, selectedId, pinned, degreeMap});
 }
+function onPointerMove(e){
+  if(!nodes.length) return;
+  const pos = getGraphPos(e);
+  const n = findNodeAt(pos.x, pos.y);
+  if(n){
+    if(hoveredId !== n.id){ hoveredId=n.id; renderGraph(); }
+    canvas.style.cursor='pointer';
+    showTooltip(n, e);
+  } else {
+    if(hoveredId){ hoveredId=null; renderGraph(); hideTooltip(); }
+    canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
+    if(tooltip && !tooltip.hidden) updateTooltipPos(e);
+  }
+  if(dragNode){
+    dragNode.fx = pos.x;
+    dragNode.fy = pos.y;
+    // keep moving with pointer
+  }
+}
+function onPointerDown(e){
+  if(!nodes.length) return;
+  const pos=getGraphPos(e);
+  const n=findNodeAt(pos.x,pos.y);
+  if(n){
+    dragNode=n;
+    isDragging=false;
+    dragLastPos={x:pos.x,y:pos.y};
+    n.fx=n.x; n.fy=n.y;
+    if(sim) sim.alphaTarget(0.32).restart();
+    canvas.setPointerCapture(e.pointerId);
+  }
+}
+function onPointerUp(e){
+  if(dragNode){
+    const pos=getGraphPos(e);
+    if(!isDragging){
+      const isSelectedPinned = pinned && selectedId===dragNode.id;
+      if(!isSelectedPinned){ dragNode.fx=null; dragNode.fy=null; }
+      else { dragNode.fx=pos.x; dragNode.fy=pos.y; }
+    } else {
+      if(!pinned || selectedId!==dragNode.id){
+        dragNode.fx=null; dragNode.fy=null;
+      } else {
+        dragNode.fx=pos.x; dragNode.fy=pos.y;
+      }
+    }
+    if(sim) sim.alphaTarget(0);
+    setTimeout(()=>{ dragNode=null; isDragging=false; }, 0);
+  }
+}
+function onClick(e){
+  if(isDragging) return;
+  // ignore clicks that come from drag release with movement
+  const pos=getGraphPos(e);
+  const n=findNodeAt(pos.x,pos.y);
+  if(n){
+    e.stopPropagation();
+    selectNode(n.id,{reheat:true});
+  } else {
+    // click empty clears if we have selection
+    if(selectedId){
+      selectedId=null; pinned=false; renderDrawer(); renderTable(); renderGraph(); hideTooltip();
+    }
+  }
+}
+function onDblClick(e){
+  const pos=getGraphPos(e);
+  const n=findNodeAt(pos.x,pos.y);
+  if(n){ e.preventDefault(); centerOn(n.id); }
+}
+// detect drag movement threshold
+canvas && canvas.addEventListener && null;
+let pointerMoveForDrag = (e)=>{
+  if(dragNode){
+    const pos=getGraphPos(e);
+    const dx=pos.x - (dragLastPos?dragLastPos.x:pos.x), dy=pos.y - (dragLastPos?dragLastPos.y:pos.y);
+    if(Math.hypot(pos.x - (dragNode.fx||pos.x), pos.y - (dragNode.fy||pos.y)) > 2) isDragging=true;
+    dragNode.fx=pos.x; dragNode.fy=pos.y;
+  }
+};
+// attach additional move for drag threshold before initGraph completes (guard)
+document.addEventListener('pointermove', (e)=>{
+  if(dragNode){
+    const pos=getGraphPos(e);
+    const startX=dragLastPos?dragLastPos.x:pos.x, startY=dragLastPos?dragLastPos.y:pos.y;
+    if(Math.hypot(pos.x-startX, pos.y-startY) > 3) isDragging=true;
+  }
+});
 function installGraph(practices){
   const built=buildGraph(practices, edgeMode);
   nodes=built.nodes; links=built.links;
-  const svg=d3.select('#graph');
-  const W=svg.node().clientWidth, H=560;
+  degreeMap=new Map(nodes.map(n=>[n.id,0]));
+  for(const l of links){ const s=l.source, t=l.target; degreeMap.set(s,(degreeMap.get(s)||0)+1); degreeMap.set(t,(degreeMap.get(t)||0)+1); }
+  // seed positions: circle spread to avoid initial clump
+  const R = Math.min(W,H)*0.34;
+  const cx=W/2, cy=H/2;
+  for(let i=0;i<nodes.length;i++){
+    const a=(i/nodes.length)*Math.PI*2;
+    if(nodes[i].x==null) nodes[i].x = cx + Math.cos(a)*(R * (0.5 + Math.random()*0.6));
+    if(nodes[i].y==null) nodes[i].y = cy + Math.sin(a)*(R * (0.5 + Math.random()*0.6));
+  }
   sim=d3.forceSimulation(nodes)
-    .force('link', d3.forceLink(links).id(d=>d.id).distance(d=> d.kind==='related'? 54 : 34).strength(d=> d.kind==='related'? 0.45 : 0.06))
-    .force('charge', d3.forceManyBody().strength(-220))
+    .force('link', d3.forceLink(links).id(d=>d.id).distance(d=> d.kind==='related'? 58 : 36).strength(d=> d.kind==='related'? 0.42 : 0.065))
+    .force('charge', d3.forceManyBody().strength(-240))
     .force('center', d3.forceCenter(W/2, H/2))
-    .force('collide', d3.forceCollide().radius(d=> radiusOf(d)+6))
-    .force('x', d3.forceX(W/2).strength(0.04))
-    .force('y', d3.forceY(H/2).strength(0.04))
-    .alphaDecay(0.022);
-  linkSel=g.selectAll('line').data(links, d=> `${d.source.id??d.source}-${d.target.id??d.target}-${d.kind}`);
-  linkSel.exit().remove();
-  const linkEnter=linkSel.enter().append('line').attr('class',d=> 'link '+(d.kind==='related'?'related':''));
-  linkSel=linkEnter.merge(linkSel);
-  const degree=new Map(nodes.map(n=>[n.id,0]));
-  for(const l of links){ const s=l.source.id??l.source, t=l.target.id??l.target; degree.set(s,(degree.get(s)||0)+1); degree.set(t,(degree.get(t)||0)+1); }
-  nodeSel=g.selectAll('circle').data(nodes, d=>d.id);
-  nodeSel.exit().remove();
-  const nodeEnter=nodeSel.enter().append('circle')
-    .attr('r', d=> radiusOf(d, degree))
-    .attr('fill', d=> COL[d.area]||'#888')
-    .attr('class','node')
-    .call(d3.drag()
-      .on('start',(e,d)=>{ if(!e.active) sim.alphaTarget(0.3).restart(); d.fx=e.x; d.fy=e.y; })
-      .on('drag',(e,d)=>{ d.fx=e.x; d.fy=e.y; })
-      .on('end',(e,d)=>{ if(!e.active) sim.alphaTarget(0); if(!pinned || selectedId!==d.id){ d.fx=null; d.fy=null; } })
-    )
-    .on('click',(e,d)=>{ e.stopPropagation(); selectNode(d.id,{reheat:true}); })
-    .on('dblclick',(e,d)=>{ e.stopPropagation(); centerOn(d.id); })
-    .on('mouseenter',(e,d)=>{ const p=d.pract; $('#graph-hint').textContent=`#${String(p.id).padStart(2,'0')} \u00B7 ${p.area} \u2014 ${p.title}`; })
-    .on('mouseleave',()=>{ $('#graph-hint').textContent='Tip: hover for preview, click to read'; });
-  nodeSel=nodeEnter.merge(nodeSel);
-  nodeSel.attr('r', d=> radiusOf(d, degree));
-  labelSel=g.selectAll('text').data(nodes, d=>d.id);
-  labelSel.exit().remove();
-  const labEnter=labelSel.enter().append('text').attr('class','node-label').attr('text-anchor','middle').attr('dy',-14).text(d=> d.pract.title.length>28? d.pract.title.slice(0,28)+'\u2026' : d.pract.title);
-  labelSel=labEnter.merge(labelSel);
-  sim.on('tick', ()=>{
-    linkSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
-    nodeSel.attr('cx',d=>d.x).attr('cy',d=>d.y);
-    labelSel.attr('x',d=>d.x).attr('y',d=>d.y);
-  });
-  refreshGraphDim();
-  refreshLabels();
+    .force('collide', d3.forceCollide().radius(d=> radiusOf(d, degreeMap)+7))
+    .force('x', d3.forceX(W/2).strength(0.05))
+    .force('y', d3.forceY(H/2).strength(0.05))
+    .alphaDecay(0.020).velocityDecay(0.22)
+    .on('tick', renderGraph);
+  // kick render
+  reheat();
+  renderGraph();
+  // after layout cools, pulse once
+  setTimeout(()=>{ renderGraph(); }, 800);
 }
 initGraph();
 async function loadData(){
@@ -495,8 +893,14 @@ loadData().then(practices=>{
   renderMeta();
   renderTable();
   installGraph(raw);
-  $('#search').addEventListener('input',e=>{ query=e.target.value; applyFilters(); renderMeta(); renderTable(); refreshGraphDim(); });
-  $('#edgeMode').addEventListener('change',e=>{ edgeMode=e.target.value; installGraph(raw); refreshGraphDim(); });
+  $('#search').addEventListener('input',e=>{ query=e.target.value; applyFilters(); renderMeta(); renderTable(); renderGraph(); if(query) wrap.animate([{filter:'brightness(1)'},{filter:'brightness(1.08)'},{filter:'brightness(1)'}],{duration:420}); });
+  $('#edgeMode').addEventListener('change',e=>{
+    edgeMode=e.target.value;
+    // morph: keep positions, rebuild links, reheat
+    installGraph(raw);
+    // subtle morph flash
+    wrap.animate([{opacity:.82},{opacity:1}],{duration:520,easing:'ease-out'});
+  });
   $('#btn-network').onclick=()=>switchView('network');
   $('#btn-table').onclick=()=>switchView('table');
   if(location.hash==='#table') switchView('table');
@@ -506,10 +910,13 @@ loadData().then(practices=>{
     applyFilters(); renderTable();
   }));
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){ selectedId=null; pinned=false; renderDrawer(); refreshGraphDim(); renderTable(); }
+    if(e.key==='Escape'){ selectedId=null; pinned=false; hoveredId=null; renderDrawer(); renderTable(); renderGraph(); hideTooltip(); }
   });
+  // initial curves button state
+  $('#btn-curves').classList.add('active');
+  window.__n2ready = true;
 }).catch(err=>{
-  $('#count').textContent='Failed to load practices \u2014 run ./scripts/sync-data.sh and serve over HTTP.';
+  $('#count').textContent='Failed to load practices — run ./scripts/sync-data.sh and serve over HTTP.';
   console.error(err);
 });
 </script>
