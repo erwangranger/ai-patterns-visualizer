@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Interactive explorer for the Enterprise AI Practices Playbook — network + table views.">
-<title>AI Patterns Visualizer — Network (2)</title>
+<title>AI Patterns Visualizer — Network</title>
 <style>
   :root{
     --red:#ee0000; --red-dark:#a30000; --ink:#151515; --charcoal:#242424;
@@ -123,10 +123,10 @@
         <h1>AI Patterns Visualizer</h1>
         <p>Enterprise AI Practices — interactive explorer</p>
       </span>
-      <span class="brand-badge">Network (2)</span>
+      <span class="brand-badge">Network</span>
     </a>
     <div class="view-toggle" role="tablist" aria-label="Views">
-      <button id="btn-network" class="active" role="tab" aria-selected="true" data-view="network">Network (2)</button>
+      <button id="btn-network" class="active" role="tab" aria-selected="true" data-view="network">Network</button>
       <button id="btn-table" role="tab" aria-selected="false" data-view="table">Table</button>
     </div>
   </div>
@@ -135,7 +135,7 @@
   <div class="hero-inner">
     <span class="eyebrow">Multiple views, one dataset</span>
     <h2>Navigate 35 practices as a living graph — or as a table.</h2>
-    <p>Network (2): canvas + DPR, glow & curvature, hulls & focus-context — snappy, modern interactions. Toggle views; both share search + filters. Source is <code>ai-patterns/data/practices.json</code> via submodule.</p>
+    <p>Canvas + DPR, glow & curvature, hulls & focus-context — snappy, modern interactions. Toggle views; both share search + filters. Source is <code>ai-patterns/data/practices.json</code> via submodule.</p>
   </div>
 </div>
 <div class="controls-wrap">
@@ -207,7 +207,6 @@
   <p style="margin:14px 2px 0;color:var(--muted);font-size:.82rem">
     Data from submodule <code>ai-patterns</code> · synced to <code>docs/data/practices.json</code> for Pages.
     Local: <code>python3 -m http.server --directory docs 8000</code> or <code>./scripts/sync-data.sh</code> after submodule update.
-    &nbsp;·&nbsp; Network (2) is canvas-rendered (D3 force) · Network (3) is <a href="./network3.html">Sigma.js</a>.
   </p>
 </main>
 <script>
