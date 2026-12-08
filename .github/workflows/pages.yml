@@ -22,10 +22,13 @@ jobs:
           submodules: true
       - name: Sync data from submodule into docs
         run: |
-          mkdir -p docs/data
+          mkdir -p docs/data docs/ai-patterns
           cp ai-patterns/data/practices.json docs/data/practices.json
+          cp -r ai-patterns/details ai-patterns/assets docs/ai-patterns/ 2>/dev/null || true
           touch docs/.nojekyll
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

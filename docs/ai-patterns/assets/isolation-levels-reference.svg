@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 910" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-tenancy isolation levels on Red Hat OpenShift and Red Hat OpenShift AI</title>
+  <desc id="desc">A comparison of soft, medium, and hard multi-tenancy across AI gateway, routing, cache, inference, workload, Kubernetes, host operating system, and GPU layers.</desc>
+  <defs>
+    <linearGradient id="progress" x1="0" x2="1"><stop offset="0" stop-color="#d7d7d7"/><stop offset=".48" stop-color="#6a6a6a"/><stop offset="1" stop-color="#ee0000"/></linearGradient>
+    <style>
+      .title{font-family:Arial,Helvetica,sans-serif;fill:#151515;font-weight:700}.label{font-family:Arial,Helvetica,sans-serif;fill:#fff;font-weight:700}.body{font-family:Arial,Helvetica,sans-serif;fill:#151515}.muted{font-family:Arial,Helvetica,sans-serif;fill:#595959}.small{font-size:15px}.row{font-size:17px}.column{font-size:22px}.number{font-size:42px;fill:#ee0000;font-weight:700}.overline{font-size:14px;font-weight:700;letter-spacing:.6px}.thin{stroke:#c8c8c8;stroke-width:2}.redline{stroke:#ee0000;stroke-width:6}
+    </style>
+  </defs>
+  <rect width="1600" height="910" fill="#fff"/>
+  <text x="48" y="55" class="muted overline">MULTI-TENANCY ARCHITECTURE</text>
+  <rect x="48" y="67" width="88" height="5" fill="#ee0000"/>
+  <text x="48" y="112" class="title" font-size="35">Multi-Tenancy Isolation Levels</text>
+  <text x="48" y="148" class="title" font-size="35">on Red Hat OpenShift &amp; RHOAI</text>
+  <text x="48" y="180" class="muted" font-size="19">Soft, medium, and hard isolation aligned across the AI stack.</text>
+  <text x="470" y="52" class="muted overline">INCREASING ISOLATION &amp; ZERO-TRUST PROTECTION</text>
+  <path d="M470 70H1515L1570 100L1515 130H470L500 100Z" fill="url(#progress)"/>
+  <text x="48" y="223" class="muted overline">STACK LAYER</text>
+  <text x="470" y="223" class="muted overline">COLUMN 1</text>
+  <text x="845" y="223" class="muted overline">COLUMN 2</text>
+  <text x="1220" y="223" class="muted overline">COLUMN 3</text>
+  <rect x="465" y="236" width="350" height="84" rx="2" fill="#f3f3f3" class="thin"/>
+  <text x="490" y="285" class="number">1</text><text x="540" y="272" class="title column">SOFT MULTI-TENANCY</text><text x="540" y="298" class="muted small">Logical, OS &amp; governance isolation</text>
+  <rect x="840" y="236" width="350" height="84" rx="2" fill="#f3f3f3" class="thin"/>
+  <text x="865" y="285" class="number">2</text><text x="915" y="272" class="title column">MEDIUM MULTI-TENANCY</text><text x="915" y="298" class="muted small">Fabric, kernel sandbox &amp; GPU slicing</text>
+  <rect x="1215" y="236" width="350" height="84" rx="2" fill="#f3f3f3" class="thin"/>
+  <text x="1240" y="285" class="number">3</text><text x="1290" y="272" class="title column">HARD MULTI-TENANCY</text><text x="1290" y="298" class="muted small">Dedicated control plane &amp; confidential TEEs</text>
+
+  <g>
+    <rect x="48" y="336" width="392" height="63" fill="#252525"/><text x="66" y="362" class="label row">8. AI GATEWAY</text><text x="66" y="385" class="label small">Model selection, subscriptions, quotas, key management, auth</text>
+    <rect x="465" y="336" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 336V399" class="redline"/><text x="485" y="361" class="body small">Shared MaaS / Envoy gateway; OIDC &amp; API keys</text><text x="485" y="383" class="body small">Authorino; group token quotas</text>
+    <rect x="840" y="336" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 336V399" class="redline"/><text x="860" y="361" class="body small">Per-tenant gateway configuration, isolated OIDC</text><text x="860" y="383" class="body small">realms, scoped API keys, strict token ceilings</text>
+    <rect x="1215" y="336" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 336V399" class="redline"/><text x="1235" y="361" class="body small">Dedicated tenant gateway; verified cache salt</text><text x="1235" y="383" class="body small">injection and policy guardrails</text>
+  </g>
+  <g>
+    <rect x="48" y="405" width="392" height="63" fill="#252525"/><text x="66" y="431" class="label row">7. DISTRIBUTED INFERENCE</text><text x="66" y="454" class="label small">Semantic routing llm-d</text>
+    <rect x="465" y="405" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 405V468" class="redline"/><text x="485" y="430" class="body small">Shared GAIE &amp; llm-d EPP; prefix-aware routing</text><text x="485" y="452" class="body small">priority bands and fairness queueing</text>
+    <rect x="840" y="405" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 405V468" class="redline"/><text x="860" y="430" class="body small">Tenant-scoped inference service pools and</text><text x="860" y="452" class="body small">isolated EPP routing over tenant UDNs</text>
+    <rect x="1215" y="405" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 405V468" class="redline"/><text x="1235" y="430" class="body small">Dedicated tenant router, salted prefix affinity</text><text x="1235" y="452" class="body small">and private service mesh TLS / OVN IPsec</text>
+  </g>
+  <g>
+    <rect x="48" y="474" width="392" height="63" fill="#252525"/><text x="66" y="511" class="label row">6. vLLM KV CACHE &amp; OFFLOADING</text>
+    <rect x="465" y="474" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 474V537" class="redline"/><text x="485" y="499" class="body small">Shared PagedAttention APC with optional cache salt;</text><text x="485" y="521" class="body small">shared DRAM / PVC offloading</text>
+    <rect x="840" y="474" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 474V537" class="redline"/><text x="860" y="499" class="body small">Dedicated per-tenant KV cache pools and isolated</text><text x="860" y="521" class="body small">DRAM / NVMe offload tiers</text>
+    <rect x="1215" y="474" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 474V537" class="redline"/><text x="1235" y="499" class="body small">Salted SHA-256 APC; offloaded KV in CPU TEE</text><text x="1235" y="521" class="body small">RAM and guest LUKS NVMe</text>
+  </g>
+  <g>
+    <rect x="48" y="543" width="392" height="63" fill="#252525"/><text x="66" y="569" class="label row">5. MODEL INFERENCING</text><text x="66" y="592" class="label small">vLLM model serving</text>
+    <rect x="465" y="543" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 543V606" class="redline"/><text x="485" y="568" class="body small">Shared or project-scoped vLLM pods under</text><text x="485" y="590" class="body small">restricted-v3 SCC in Linux user namespaces</text>
+    <rect x="840" y="543" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 543V606" class="redline"/><text x="860" y="568" class="body small">Dedicated vLLM pods in OpenShift sandboxed</text><text x="860" y="590" class="body small">containers; Agent Sandbox for unreviewed code</text>
+    <rect x="1215" y="543" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 543V606" class="redline"/><text x="1235" y="568" class="body small">Confidential Containers in-TEE image pull;</text><text x="1235" y="590" class="body small">Rego policy and sealed secrets</text>
+  </g>
+  <g>
+    <rect x="48" y="612" width="392" height="63" fill="#252525"/><text x="66" y="638" class="label row">4. WORKLOAD PRIORITISATION</text><text x="66" y="661" class="label small">Dynamic Resource Allocation</text>
+    <rect x="465" y="612" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 612V675" class="redline"/><text x="485" y="637" class="body small">Shared Kueue cohort borrowing / preemption</text><text x="485" y="659" class="body small">and shared DRA device classes</text>
+    <rect x="840" y="612" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 612V675" class="redline"/><text x="860" y="637" class="body small">Namespace-locked Kueue ClusterQueues; capped</text><text x="860" y="659" class="body small">borrowing and dedicated DRA resources</text>
+    <rect x="1215" y="612" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 612V675" class="redline"/><text x="1235" y="637" class="body small">Isolated per-tenant schedulers and exclusive</text><text x="1235" y="659" class="body small">whole-GPU DRA / VFIO claims</text>
+  </g>
+  <g>
+    <rect x="48" y="681" width="392" height="63" fill="#252525"/><text x="66" y="707" class="label row">3. KUBERNETES LAYER</text><text x="66" y="730" class="label small">Red Hat OpenShift + AI</text>
+    <rect x="465" y="681" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 681V744" class="redline"/><text x="485" y="706" class="body small">Shared control plane, OpenShift projects, RBAC,</text><text x="485" y="728" class="body small">network policies, and RHOAI operators</text>
+    <rect x="840" y="681" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 681V744" class="redline"/><text x="860" y="706" class="body small">Shared control plane with isolated OVN User</text><text x="860" y="728" class="body small">Defined Networks and BGP EVPN</text>
+    <rect x="1215" y="681" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 681V744" class="redline"/><text x="1235" y="706" class="body small">Per-tenant Hosted Control Planes: API, etcd,</text><text x="1235" y="728" class="body small">IdP, RBAC, UDNs, and external trustee</text>
+  </g>
+  <g>
+    <rect x="48" y="750" width="392" height="63" fill="#252525"/><text x="66" y="776" class="label row">2. HOST OS</text><text x="66" y="799" class="label small">RHEL CoreOS</text>
+    <rect x="465" y="750" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 750V813" class="redline"/><text x="485" y="775" class="body small">Shared immutable FIPS RHCOS host kernel, SELinux</text><text x="485" y="797" class="body small">MCS labels, cgroups v2, and seccomp</text>
+    <rect x="840" y="750" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 750V813" class="redline"/><text x="860" y="775" class="body small">RHCOS with KVM / QEMU hypervisor gives every</text><text x="860" y="797" class="body small">pod an isolated microVM guest kernel</text>
+    <rect x="1215" y="750" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 750V813" class="redline"/><text x="1235" y="775" class="body small">Untrusted host OS; CPU memory encryption and</text><text x="1235" y="797" class="body small">VFIO / IOMMU DMA isolation block host access</text>
+  </g>
+  <g>
+    <rect x="48" y="819" width="392" height="63" fill="#252525"/><text x="66" y="856" class="label row">1. GPU / ACCELERATOR</text>
+    <rect x="465" y="819" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M468 819V882" class="redline"/><text x="485" y="844" class="body small">Shared physical GPUs; concurrency and time slicing</text><text x="485" y="866" class="body small">through NVIDIA GPU Operator</text>
+    <rect x="840" y="819" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M843 819V882" class="redline"/><text x="860" y="844" class="body small">NVIDIA MIG partitions isolate dedicated VRAM,</text><text x="860" y="866" class="body small">L2 cache, and per-SM L1 cache</text>
+    <rect x="1215" y="819" width="350" height="63" fill="#f2f2f2" class="thin"/><path d="M1218 819V882" class="redline"/><text x="1235" y="844" class="body small">Attested NVIDIA Hopper / Blackwell Confidential</text><text x="1235" y="866" class="body small">GPUs with encrypted PCIe and CPU TEEs</text>
+  </g>
+</svg>
