@@ -198,7 +198,12 @@ let selectedId=null, pinned=false, showLabels='auto';
 let sim, nodes=[], links=[], g, zoomLayer, linkSel, nodeSel, labelSel;
 const $ = s=>document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const textOn = hex => { const n=parseInt(hex.slice(1),16); return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))>150?'#151515':'#fff'; };
+const TECH_SYNONYMS = {
+  'prompt registries': 'prompt registry',
+  'garak red teaming': 'garak',
+  'models as a service': 'maas',
+};
+function normalizeTechToken(raw){ const k = raw.trim().toLowerCase(); return TECH_SYNONYMS[k] ?? k; }
 function normalizeTech(t){ return t.split(',').map(s=>s.trim()).filter(Boolean); }
 function buildGraph(practices, mode){
   const idToPract = new Map(practices.map(p=>[p.id,p]));
@@ -215,7 +220,7 @@ function buildGraph(practices, mode){
   if(mode==='tech' || mode==='combined'){
     const byTech=new Map();
     for(const p of practices) for(const t of normalizeTech(p.technology)){
-      const key=t.toLowerCase();
+      const key=normalizeTechToken(t);
       if(!byTech.has(key)) byTech.set(key,[]);
       byTech.get(key).push(p.id);
     }
