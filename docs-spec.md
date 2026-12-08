@@ -51,12 +51,11 @@ Playbook readers deciding where to start, how practices couple, and which ones a
 |-------|------|-------|
 | `id` | int | 1–35, displayed zero-padded (`01`–`35`) |
 | `area` | enum | `Data`/`Hardware`/`Model`/`Platform`/`Security` |
-| `title` | string | Used as node label |
 | `technology` | CSV string | Comma-separated tech tokens; the raw edge derivation input |
 | `solution` / `solutionarea` | string | Consulting packaging; `solutionarea` drives one edge mode |
 | `relatedId` / `relatedTitle` | int / string | Single author-declared edge per record (not all reciprocal) |
 | `description` | string | Full card body; shown in drawer + table subtitle |
-| `details_link` | string | Empty or relative path to deep-dive HTML under `ai-patterns/details/` |
+| `details_link` | string | `""` or path like `details/30-multi-tenancy.html`; drawer renders as `ai-patterns/details/<value>` (relative, no `../`) so it resolves to `/ai-patterns-visualizer/ai-patterns/...` on Pages (CI publishes it into `docs/ai-patterns/`) and to `docs/ai-patterns/...` locally. |
 
 ### 4.3 Distributions (35 records)
 
@@ -208,11 +207,8 @@ docs/index.html structure:
 
 First `ok` + `has .practices` wins. Failure renders a retry message. `file://` URLs are intentionally unsupported (browsers block `fetch` on local files).
 
-### 8.3 Deployment
-
-- **GitHub Pages:** `docs/` is the Pages root. Push to `main` runs `.github/workflows/pages.yml`: checkout with `submodules:true` → copy `practices.json` + `details`+`assets` into `docs/ai-patterns/` → `configure-pages@v5` (`enablement:true` so first enable is automatic) → artifact upload of `docs/` → deploy. Repo Settings → Pages → **Source: GitHub Actions** must be enabled.
-- **Local:** `python3 -m http.server --directory docs 8000` (or any static server). `./scripts/sync-data.sh` keeps `docs/data/practices.json`, `data/practices.json`, `docs/ai-patterns/details|assets`, and `.nojekyll` in sync with the submodule.
-
+- **GitHub Pages:** `docs/` is the Pages root. Push to `main` runs `.github/workflows/pages.yml`: checkout with `submodules:true` → copy `practices.json` + `details`+`assets` into `docs/ai-patterns/` (so detail links resolve to `/ai-patterns-visualizer/ai-patterns/...`) → `configure-pages@v5` (`enablement:true` so first enable is automatic) → artifact upload of `docs/` → deploy. Repo Settings → Pages → **Source: GitHub Actions** must be enabled. Detail pages reference assets via relative paths; CI copies `assets/` alongside `details/` for the same reason. Drawer links use `ai-patterns/<details_link>` (no `../`) so they resolve correctly from both `docs/` (Pages, where the live URL is `/ai-patterns-visualizer/`) and repo-root serving.
+- **Local:** `python3 -m http.server --directory docs 8000` (or any static server). `./scripts/sync-data.sh` keeps `docs/data/practices.json`, `docs/ai-patterns/details|assets`, and `.nojekyll` in sync with the submodule. A root `data/` copy is also written as a dev convenience for alternate serving roots (e.g. repo-root `python3 -m http.server 8000`); it is gitignored and not read by the Pages artifact.
 ## 9. What / Why
 
 | Decision | Why |

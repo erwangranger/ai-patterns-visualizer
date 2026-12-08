@@ -342,7 +342,7 @@ function renderDrawer(){
       <ul class="related-list"><li><a href="#" data-jump="${p.relatedId}">${String(p.relatedId).padStart(2,'0')} \u00B7 ${esc(p.relatedTitle)}</a></li></ul>
       <div style="margin-top:8px;color:var(--muted);font-size:.82rem">${neighborsOf(p.id).size-2>0?`+ ${neighborsOf(p.id).size-2} more neighbors in this graph mode`:''}</div>
     </div>
-    ${p.details_link?`<p style="margin-top:12px"><a href="../ai-patterns/${esc(p.details_link)}" target="_blank" rel="noopener">Open upstream detail \u2197</a></p>`:''}
+    ${p.details_link?`<p style="margin-top:12px"><a href="ai-patterns/${esc(p.details_link)}" target="_blank" rel="noopener">Open upstream detail \u2197</a></p>`:''}
   `;
   body.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); const nid=+a.dataset.jump; selectNode(nid,{center:true,reheat:true});}));
   foot.hidden=false; foot.replaceChildren();
