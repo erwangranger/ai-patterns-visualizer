@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p docs/data docs/ai-patterns
           cp ai-patterns/data/practices.json docs/data/practices.json
-          cp -r ai-patterns/details ai-patterns/assets docs/ai-patterns/ 2>/dev/null || true
+          cp -r ai-patterns/details ai-patterns/assets docs/ai-patterns/
           touch docs/.nojekyll
       - uses: actions/configure-pages@v5
         with:
