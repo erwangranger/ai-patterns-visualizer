@@ -51,6 +51,7 @@ Playbook readers deciding where to start, how practices couple, and which ones a
 |-------|------|-------|
 | `id` | int | 1–35, displayed zero-padded (`01`–`35`) |
 | `area` | enum | `Data`/`Hardware`/`Model`/`Platform`/`Security` |
+| `title` | string | Used as node label |
 | `technology` | CSV string | Comma-separated tech tokens; the raw edge derivation input |
 | `solution` / `solutionarea` | string | Consulting packaging; `solutionarea` drives one edge mode |
 | `relatedId` / `relatedTitle` | int / string | Single author-declared edge per record (not all reciprocal) |
