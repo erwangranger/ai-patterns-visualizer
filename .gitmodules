@@ -1,0 +1,3 @@
+[submodule "ai-patterns"]
+	path = ai-patterns
+	url = https://github.com/noelo/ai-patterns.git
