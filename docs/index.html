@@ -448,7 +448,7 @@ function installGraph(practices){
   const linkEnter=linkSel.enter().append('line').attr('class',d=> 'link '+(d.kind==='related'?'related':''));
   linkSel=linkEnter.merge(linkSel);
   const degree=new Map(nodes.map(n=>[n.id,0]));
-  for(const l of links){ degree.set(l.source, (degree.get(l.source)||0)+1); degree.set(l.target, (degree.get(l.target)||0)+1); }
+  for(const l of links){ const s=l.source.id??l.source, t=l.target.id??l.target; degree.set(s,(degree.get(s)||0)+1); degree.set(t,(degree.get(t)||0)+1); }
   nodeSel=g.selectAll('circle').data(nodes, d=>d.id);
   nodeSel.exit().remove();
   const nodeEnter=nodeSel.enter().append('circle')
